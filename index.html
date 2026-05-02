@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>范湖车站信息查询</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background: #000000;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #FF69B4 0%, #DB7093 100%);
+            color: #fff;
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 20px;
+        }
+
+        .section {
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 20px;
+            background: linear-gradient(135deg, #FF69B4 0%, #DB7093 100%);
+            border-radius: 2px;
+            margin-right: 10px;
+        }
+
+        .exit-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .exit-card {
+            background: #f5f5f5;
+            border-radius: 12px;
+            padding: 14px;
+            border-left: 3px solid #FF69B4;
+        }
+
+        .exit-card .exit-name {
+            font-weight: bold;
+            color: #FF69B4;
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+
+        .exit-card .exit-desc {
+            font-size: 12px;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .timetable {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .timetable th,
+        .timetable td {
+            padding: 10px 8px;
+            text-align: center;
+            border: 1px solid #eee;
+        }
+
+        .timetable th {
+            background: #FF69B4;
+            color: #fff;
+            font-weight: bold;
+        }
+
+        .timetable td {
+            background: #f9f9f9;
+        }
+
+        .timetable .line-name {
+            font-weight: bold;
+            color: #FF69B4;
+        }
+
+        .timetable .direction {
+            color: #666;
+            font-size: 12px;
+        }
+
+        .facility-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .facility-item {
+            background: linear-gradient(135deg, #FF69B4 0%, #DB7093 100%);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 25px;
+            font-size: 13px;
+        }
+
+        .phone-box {
+            background: linear-gradient(135deg, #FF69B4 0%, #DB7093 100%);
+            color: #fff;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .phone-box .label {
+            font-size: 15px;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+
+        .phone-box .number {
+            font-size: 32px;
+            font-weight: bold;
+            letter-spacing: 4px;
+        }
+
+        .bus-section {
+            margin-bottom: 20px;
+        }
+
+        .bus-section-title {
+            font-weight: bold;
+            color: #FF69B4;
+            margin-bottom: 10px;
+            font-size: 15px;
+        }
+
+        .bus-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .bus-item {
+            background: #f5f5f5;
+            border-radius: 10px;
+            padding: 14px;
+        }
+
+        .bus-item .bus-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .bus-item .bus-name {
+            font-weight: bold;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .bus-item .bus-distance {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .bus-item .bus-routes {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .bus-item .bus-stop {
+            font-size: 12px;
+            color: #FF69B4;
+            margin-bottom: 5px;
+        }
+
+        .footer {
+            background: #f5f5f5;
+            padding: 20px;
+            text-align: center;
+            font-size: 13px;
+            color: #999;
+        }
+
+        .image-preview {
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .image-preview:hover {
+            transform: scale(1.02);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .image-modal {
+            display: none;
+            position: fixed;
+            z-index: 9999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .image-modal.active {
+            display: flex;
+        }
+
+        .image-modal img {
+            max-width: 95%;
+            max-height: 95%;
+            object-fit: contain;
+            border-radius: 5px;
+        }
+
+        .image-modal .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: #fff;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        @media (max-width: 400px) {
+            .exit-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .timetable {
+                font-size: 11px;
+            }
+
+            .timetable th,
+            .timetable td {
+                padding: 6px 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>范湖车站信息查询</h1>
+            <p>武汉地铁2号线/3号线</p>
+        </div>
+
+        <div class="content">
+            <div class="section">
+                <div class="section-title">出入口信息</div>
+                <div class="exit-grid">
+                    <div class="exit-card">
+                        <div class="exit-name">A口</div>
+                        <div class="exit-desc">武汉博物馆（665米）<br>武商量贩（820米）</div>
+                    </div>
+                    <div class="exit-card">
+                        <div class="exit-name">B口</div>
+                        <div class="exit-desc">武汉仲裁委员会（311米）<br>喜来登酒店（872米）<br>国税局（867米）<br>泛海城市广场（835米）<br>范湖万达广场（811米）</div>
+                    </div>
+                    <div class="exit-card">
+                        <div class="exit-name">C口</div>
+                        <div class="exit-desc">江宸天街（30米）<br>金盾酒店（657米）</div>
+                    </div>
+                    <div class="exit-card">
+                        <div class="exit-name">D口</div>
+                        <div class="exit-desc">江宸天街（87米）<br>协和肿瘤医院（1200米）<br>爱尔眼科（703米）</div>
+                    </div>
+                    <div class="exit-card">
+                        <div class="exit-name">E口</div>
+                        <div class="exit-desc">江宸天街（60米）</div>
+                    </div>
+                    <div class="exit-card">
+                        <div class="exit-name">G口</div>
+                        <div class="exit-desc">菱角湖万达广场（648米）<br>协和肿瘤医院（874米）</div>
+                    </div>
+                    <div class="exit-card">
+                        <div class="exit-name">H口</div>
+                        <div class="exit-desc">葛洲坝国际广场（20米）</div>
+                    </div>
+                    <div class="exit-card">
+                        <div class="exit-name">J口</div>
+                        <div class="exit-desc">爱尔眼科（600米）<br>武汉博物馆（570米）</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">首末班车时刻表</div>
+                <table class="timetable">
+                    <thead>
+                        <tr>
+                            <th>线路</th>
+                            <th>方向</th>
+                            <th>工作日首班</th>
+                            <th>工作日末班</th>
+                            <th>周末首班</th>
+                            <th>周末末班</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="line-name">2号线</td>
+                            <td class="direction">往佛祖岭</td>
+                            <td>6:02</td>
+                            <td>23:36</td>
+                            <td>6:30</td>
+                            <td>23:36</td>
+                        </tr>
+                        <tr>
+                            <td class="line-name">2号线</td>
+                            <td class="direction">往天河机场</td>
+                            <td>6:10</td>
+                            <td>00:08</td>
+                            <td>6:30</td>
+                            <td>00:08</td>
+                        </tr>
+                        <tr>
+                            <td class="line-name">3号线</td>
+                            <td class="direction">往宏图大道</td>
+                            <td>6:00</td>
+                            <td>23:31</td>
+                            <td>6:39</td>
+                            <td>23:31</td>
+                        </tr>
+                        <tr>
+                            <td class="line-name">3号线</td>
+                            <td class="direction">往沌阳大道</td>
+                            <td>6:00</td>
+                            <td>23:24</td>
+                            <td>6:37</td>
+                            <td>23:24</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="section">
+                <div class="section-title">服务设施位置</div>
+                <div class="facility-list">
+                    <div class="facility-item">卫生间（A口）</div>
+                    <div class="facility-item">垂梯（C口）</div>
+                    <div class="facility-item">武汉通设备（车控室旁）</div>
+                    <div class="facility-item">充电宝（C口出闸前）</div>
+                    <div class="facility-item">充电宝（A口公共卫生间旁）</div>
+                    <div class="facility-item">自动贩卖机（A口公共卫生间旁）</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">车控室电话</div>
+                <div class="phone-box">
+                    <div class="label">紧急联系电话</div>
+                    <div class="number">027-83482502</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">公交信息</div>
+
+                <div class="bus-section">
+                    <div class="bus-item">
+                        <div class="bus-header">
+                            <span class="bus-name">A口</span>
+                            <span class="bus-distance">406米</span>
+                        </div>
+                        <div class="bus-stop">常青路范湖</div>
+                        <div class="bus-routes">512 / 526 / 704 / 720 / 721 / 807</div>
+                    </div>
+                </div>
+
+                <div class="bus-section">
+                    <div class="bus-item">
+                        <div class="bus-header">
+                            <span class="bus-name">B口</span>
+                            <span class="bus-distance">44米 / 640米</span>
+                        </div>
+                        <div class="bus-stop">青年路地铁范湖站</div>
+                        <div class="bus-routes">360 / 512 / 526 / 584 / 704 / 720 / 721 / 807 / 809</div>
+                    </div>
+                    <div class="bus-item">
+                        <div class="bus-header">
+                            <span class="bus-name"></span>
+                            <span class="bus-distance"></span>
+                        </div>
+                        <div class="bus-stop">青年路范湖</div>
+                        <div class="bus-routes">10 / 10（夜）/ 79 / 326 / 342 / 411 / 509 / 603 / 703 / 703（夜）</div>
+                    </div>
+                    <div class="bus-item">
+                        <div class="bus-header">
+                            <span class="bus-name"></span>
+                            <span class="bus-distance"></span>
+                        </div>
+                        <div class="bus-stop">范湖路青年路口</div>
+                        <div class="bus-routes">360</div>
+                    </div>
+                </div>
+
+                <div class="bus-section">
+                    <div class="bus-item">
+                        <div class="bus-header">
+                            <span class="bus-name">C口</span>
+                            <span class="bus-distance">44米</span>
+                        </div>
+                        <div class="bus-stop">青年路地铁范湖站</div>
+                        <div class="bus-routes">10 / 10（夜）/ 342 / 411 / 509 / 584 / 603 / 703 / 703（夜）/ 809</div>
+                    </div>
+                </div>
+
+                <div class="bus-section">
+                    <div class="bus-item">
+                        <div class="bus-header">
+                            <span class="bus-name">E口</span>
+                            <span class="bus-distance">99米</span>
+                        </div>
+                        <div class="bus-stop">马场角小路范湖地铁站</div>
+                        <div class="bus-routes">35 / 318 / 730</div>
+                    </div>
+                </div>
+
+                <div class="bus-section">
+                    <div class="bus-item">
+                        <div class="bus-header">
+                            <span class="bus-name">F口</span>
+                            <span class="bus-distance">454米</span>
+                        </div>
+                        <div class="bus-stop">马场角小路马场角横路</div>
+                        <div class="bus-routes">35 / 318</div>
+                    </div>
+                </div>
+
+                <div class="bus-section">
+                    <div class="bus-item">
+                        <div class="bus-header">
+                            <span class="bus-name">G口</span>
+                            <span class="bus-distance">57米 / 199米</span>
+                        </div>
+                        <div class="bus-stop">马场角小路地铁范湖站</div>
+                        <div class="bus-routes">35 / 318 / 730</div>
+                    </div>
+                    <div class="bus-item">
+                        <div class="bus-header">
+                            <span class="bus-name"></span>
+                            <span class="bus-distance"></span>
+                        </div>
+                        <div class="bus-stop">马场角小路马场角横路</div>
+                        <div class="bus-routes">35 / 207 / 318</div>
+                    </div>
+                </div>
+
+                <div class="bus-section">
+                    <div class="bus-item">
+                        <div class="bus-header">
+                            <span class="bus-name">H口</span>
+                            <span class="bus-distance">21米 / 278米</span>
+                        </div>
+                        <div class="bus-stop">马场角小路地铁范湖站</div>
+                        <div class="bus-routes">35 / 318 / 730</div>
+                    </div>
+                    <div class="bus-item">
+                        <div class="bus-header">
+                            <span class="bus-name"></span>
+                            <span class="bus-distance"></span>
+                        </div>
+                        <div class="bus-stop">马场角小路马场角横路</div>
+                        <div class="bus-routes">35 / 207 / 318</div>
+                    </div>
+                </div>
+
+                <div class="bus-section">
+                    <div class="bus-item">
+                        <div class="bus-header">
+                            <span class="bus-name">J口</span>
+                            <span class="bus-distance">199米</span>
+                        </div>
+                        <div class="bus-stop">常青路范湖</div>
+                        <div class="bus-routes">512 / 526 / 704 / 720 / 721 / 807</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">车站区域信息图</div>
+                <img src="图片1.jpg" alt="车站区域信息图" class="image-preview" onclick="openImage(this)" style="width: 100%; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+            </div>
+
+            <div class="section">
+                <div class="section-title">武汉轨道交通线网图</div>
+                <img src="图片2.jpg" alt="武汉轨道交通线网图" class="image-preview" onclick="openImage(this)" style="width: 100%; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+            </div>
+        </div>
+
+        <div class="image-modal" id="imageModal">
+            <span class="close-btn" onclick="closeImage()">&times;</span>
+            <img id="modalImage" src="">
+        </div>
+
+        <div class="footer">
+            <p>武汉地铁 · 服务热线：027-96556</p>
+        </div>
+    </div>
+
+    <script>
+        function openImage(img) {
+            var modal = document.getElementById('imageModal');
+            var modalImg = document.getElementById('modalImage');
+            modal.classList.add('active');
+            modalImg.src = img.src;
+        }
+
+        function closeImage() {
+            var modal = document.getElementById('imageModal');
+            modal.classList.remove('active');
+        }
+
+        document.getElementById('imageModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeImage();
+            }
+        });
+    </script>
+</body>
+</html>
